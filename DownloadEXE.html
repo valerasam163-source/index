@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DownloadEXE | TLauncher Original</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #0a111f 100%);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Навигационное меню (фиксированное сверху) */
+        .navbar {
+            width: 100%;
+            background: rgba(10, 20, 32, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(72, 187, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #e0f0ff, #8bcbff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            color: #cce4ff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            transition: all 0.2s;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .nav-link.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .nav-link:hover:not(.active) {
+            background: rgba(44, 125, 160, 0.6);
+            color: white;
+        }
+
+        /* Стили для правого верхнего угла - логотип с отступом от навигации */
+        .top-right-logo {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .large-logo {
+            width: 140px;
+            height: auto;
+            background: transparent;
+            border-radius: 24px;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+        }
+
+        .large-logo:hover {
+            transform: scale(1.05);
+        }
+
+        /* Стили для правого нижнего угла - уведомление */
+        .bottom-right-notice {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 360px;
+            background: rgba(10, 20, 32, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 14px 18px;
+            border-left: 4px solid #ffaa44;
+            border-right: 1px solid rgba(72, 187, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            font-size: 0.85rem;
+            line-height: 1.45;
+            text-align: left;
+        }
+
+        .notice-ru {
+            color: #ffdd99;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255,200,100,0.3);
+        }
+
+        .notice-en {
+            color: #bbd4ff;
+        }
+
+        .notice-ru strong, .notice-en strong {
+            color: #ffaa44;
+        }
+
+        /* Контентные страницы */
+        .page-container {
+            flex: 1;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        /* Главная страница - фуллскрин стиль */
+        .home-fullscreen {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 20% 30%, rgba(15, 35, 55, 0.6), rgba(5, 15, 25, 0.9));
+            border-radius: 0;
+            margin: -2rem -2rem -2rem -2rem;
+            padding: 3rem 2rem;
+        }
+
+        .welcome-header-full {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .company-title-large h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #7ab8e0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-title-large p {
+            font-size: 1.2rem;
+            color: #aac8ec;
+        }
+
+        .description-full {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(8, 16, 28, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            border: 1px solid rgba(72, 187, 255, 0.3);
+        }
+
+        .lang-block {
+            margin-bottom: 2rem;
+        }
+
+        .lang-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .lang-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #7aa9d9;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .lang-title span {
+            background: #132136;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+
+        .desc-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            color: #eef4ff;
+            font-weight: 400;
+        }
+
+        /* Стили для страницы TLauncher */
+        .tlauncher-card {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(18, 28, 40, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF 0%, #9ad0ff 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .images-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.8rem;
+            margin: 1.5rem 0 2rem 0;
+        }
+
+        .img-card {
+            flex: 1 1 240px;
+            max-width: 280px;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 28px;
+            padding: 0.8rem;
+            backdrop-filter: blur(5px);
+            transition: transform 0.2s;
+        }
+
+        .img-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .launcher-img {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 12px 24px -8px black;
+            border: 1px solid rgba(255,255,255,0.25);
+            object-fit: cover;
+            aspect-ratio: 1 / 1;
+            background: #111c2c;
+        }
+
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0 2rem 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 80px;
+            text-decoration: none;
+            transition: all 0.25s;
+            cursor: pointer;
+            min-width: 230px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #2c7da0 0%, #1f6390 100%);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(105deg, #3b8db5 0%, #2a72a0 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(105deg, #3e5a47 0%, #2c4b3a 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(105deg, #4e6b58 0%, #3a5e48 100%);
+        }
+
+        .highlight {
+            color: #ffd966;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.8rem;
+            color: #5880a8;
+            background: rgba(0,0,0,0.3);
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.8rem 1.2rem;
+            }
+            .brand {
+                font-size: 1.2rem;
+            }
+            .nav-link {
+                padding: 0.4rem 1rem;
+                font-size: 0.9rem;
+            }
+            .top-right-logo {
+                top: 70px;
+                right: 10px;
+            }
+            .large-logo {
+                width: 90px;
+            }
+            .bottom-right-notice {
+                bottom: 10px;
+                right: 10px;
+                max-width: 280px;
+                padding: 10px 14px;
+                font-size: 0.7rem;
+            }
+            .company-title-large h2 {
+                font-size: 2rem;
+            }
+            .desc-text {
+                font-size: 1rem;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+                min-width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Правый верхний угол - логотип с отступом от навигации -->
+<div class="top-right-logo">
+    <img class="large-logo" 
+         src="https://cdn.discordapp.com/attachments/1502322188387356846/1502327639057236018/file-exe-Photoroom.png?ex=69ff4f25&is=69fdfda5&hm=9d5da89f01f081777930facfdd858d5a355f0d8d53a22360f18e08f0872b4916&" 
+         alt="EXE Logo"
+         onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%20140%22%3E%3Crect%20width%3D%22140%22%20height%3D%22140%22%20fill%3D%22%232c3e50%22%2F%3E%3Ctext%20x%3D%2270%22%20y%3D%2285%22%20fill%3D%22white%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%3EEXE%3C%2Ftext%3E%3C%2Fsvg%3E';">
+</div>
+
+<!-- Правый нижний угол - уведомление -->
+<div class="bottom-right-notice">
+    <div class="notice-ru">
+        📢 <strong>Это не главный сайт нашей компании EXE</strong><br>
+        Этот сайт специально для TLauncher и Java. Скоро мы доделаем и закрепим ссылку на оригинальный сайт прямо здесь.
+    </div>
+    <div class="notice-en">
+        📢 <strong>This is not the main website of our EXE company</strong><br>
+        This site is specifically for TLauncher and Java. Soon we will finalize and pin the link to the original site right here.
+    </div>
+</div>
+
+<!-- Навигация -->
+<div class="navbar">
+    <div class="logo-area">
+        <span class="brand">DownloadEXE</span>
+    </div>
+    <div class="nav-links">
+        <a href="#" class="nav-link" id="homeLink">Главная</a>
+        <a href="#" class="nav-link" id="tlauncherLink">TLauncher</a>
+    </div>
+</div>
+
+<!-- Контентная область -->
+<div id="pageContent" class="page-container">
+    <!-- динамическая загрузка -->
+</div>
+
+<footer>
+    <p>© DownloadEXE — российская компания, создаём полезные решения</p>
+</footer>
+
+<script>
+    // Главная страница
+    function renderHomePage() {
+        return `
+            <div class="home-fullscreen">
+                <div class="welcome-header-full">
+                    <div class="company-title-large">
+                        <h2>Вас приветствует компания DownloadEXE</h2>
+                        <p>Надёжные решения для каждого</p>
+                    </div>
+                </div>
+                <div class="description-full">
+                    <div class="lang-block">
+                        <div class="lang-title">
+                            🇷🇺 Русский <span>добро пожаловать</span>
+                        </div>
+                        <div class="desc-text">
+                            Добро пожаловать в компанию EXE! Мы создаём разные программы и сайты. 
+                            Мы просто хотим как лучше — это Российская компания, и мы хотим миру лучше.
+                        </div>
+                    </div>
+                    <div class="lang-block">
+                        <div class="lang-title">
+                            🇬🇧 English <span>welcome</span>
+                        </div>
+                        <div class="desc-text">
+                            Welcome to EXE company! We create various programs and websites. 
+                            We simply want to make things better — this is a Russian company, and we want to make the world a better place.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Страница TLauncher
+    function renderTlauncherPage() {
+        return `
+            <div class="tlauncher-card">
+                <div class="hero">
+                    <h1>⚡ TLauncher Original</h1>
+                </div>
+                <div class="images-gallery">
+                    <div class="img-card">
+                        <img class="launcher-img" 
+                             src="https://cdn.discordapp.com/attachments/1502322188387356846/1502323406463307786/optimize.webp?ex=69ff4b33&is=69fdf9b3&hm=5c0d81d3a58fbb4f7ed00b4cb49b6f3343cbf4bcd896d0619877ce9318a7d64f&" 
+                             alt="optimize preview"
+                             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23192c3e%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%22110%22%20fill%3D%22%23ffffffaa%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3Eoptimize%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                    <div class="img-card">
+                        <img class="launcher-img" 
+                             src="https://cdn.discordapp.com/attachments/1502322188387356846/1502322224663892088/i.webp?ex=69ff4a1a&is=69fdf89a&hm=a40350a5d4a4917e5ca03fc4dbbc65c0aa6d12fdfbbc4fb5687209019a71200b&" 
+                             alt="i.webp preview"
+                             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23192c3e%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%22110%22%20fill%3D%22%23ffffffaa%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3Ei.webp%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+
+                <div class="buttons-grid">
+                    <a href="https://tlauncher.ru/installer" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                        <span>📦</span> Скачать TLauncher
+                    </a>
+                    <a href="https://downloadsru.com/files/Java.v8.0.481.exe" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+                        <span>☕</span> Скачать Java
+                    </a>
+                </div>
+
+                <div class="description-full" style="margin-top: 1rem; background: rgba(0,0,0,0.5);">
+                    <div class="lang-block">
+                        <div class="lang-title">🇷🇺 Русский <span>оригинальная версия</span></div>
+                        <div class="desc-text">
+                            Это TLauncher и Java, которые скачаны <strong class="highlight">с оригинального сайта</strong>. 
+                            На официальном ресурсе присутствует реклама, но мы решили иначе: 
+                            <strong>этот сайт просто даёт скачать</strong> нужные файлы — и всё. 
+                            <span class="highlight">Никакой рекламы, никаких лишних переходов.</span> 
+                            Только честная загрузка TLauncher и Java 8 для Minecraft.
+                        </div>
+                    </div>
+                    <div class="lang-block">
+                        <div class="lang-title">🇬🇧 English <span>original build</span></div>
+                        <div class="desc-text">
+                            This is TLauncher and Java downloaded directly from the official source. 
+                            The original website may contain ads, but we've taken a different approach: 
+                            <strong>this site only provides clean downloads</strong> with no distractions. 
+                            <span class="highlight">Absolutely no advertisements, no hidden tricks.</span> 
+                            Just the original launcher and Java 8.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function setActiveLink(activeId) {
+        const homeLink = document.getElementById('homeLink');
+        const tLink = document.getElementById('tlauncherLink');
+        if (activeId === 'home') {
+            homeLink.classList.add('active');
+            tLink.classList.remove('active');
+        } else {
+            homeLink.classList.remove('active');
+            tLink.classList.add('active');
+        }
+    }
+
+    function loadPage(page) {
+        const contentDiv = document.getElementById('pageContent');
+        if (page === 'home') {
+            contentDiv.innerHTML = renderHomePage();
+            setActiveLink('home');
+            document.title = "DownloadEXE | Главная";
+        } else if (page === 'tlauncher') {
+            contentDiv.innerHTML = renderTlauncherPage();
+            setActiveLink('tlauncher');
+            document.title = "DownloadEXE | TLauncher Original";
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Обработчики навигации
+    document.getElementById('homeLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        loadPage('home');
+    });
+    document.getElementById('tlauncherLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        loadPage('tlauncher');
+    });
+
+    // ПРИ ЗАГРУЗКЕ СРАЗУ ОТКРЫВАЕМ ВКЛАДКУ TLAUNCHER
+    loadPage('tlauncher');
+</script>
+</body>
+</html>
